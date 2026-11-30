@@ -118,11 +118,11 @@ SRArrow >> initializeSounds [
 
 {
 	#category : #testing,
-	#'squeak_changestamp' : 'leo-MCPServer 11/23/2026 15:00'
+	#'squeak_changestamp' : 'jl-MCPServer 11/30/2026 17:44'
 }
 SRArrow >> isStuck [
 
-	^ parent notNil and: [parent isMorphPanel]
+	^ parent notNil and: [parent isMorphPanel or: [parent respondsTo: #arrowSurface]]
 ]
 
 {
@@ -138,28 +138,17 @@ SRArrow >> launchWith: aVelocity [
 
 {
 	#category : #sticking,
-	#'squeak_changestamp' : 'leo-MCPServer 11/23/2026 15:00'
+	#'squeak_changestamp' : 'jl-MCPServer 11/30/2026 17:44'
 }
 SRArrow >> panelHitFrom: start to: end [
 
 	| segment hit |
 	segment := end - start.
 	segment isZero ifTrue: [^ nil].
-	hit := (SRRay origin: start forward: segment normalized) castNearestObjects: self panelSurfaces.
+	hit := (SRRay origin: start forward: segment normalized) castNearestObjects: self stickySurfaces.
 	hit ifNil: [^ nil].
 	^ (start distanceTo: hit point) <= segment length
 		ifTrue: [hit]
-]
-
-{
-	#category : #sticking,
-	#'squeak_changestamp' : 'leo-MCPServer 11/23/2026 15:00'
-}
-SRArrow >> panelSurfaces [
-
-	^ Array streamContents: [:stream |
-		self sceneRoot allDo: [:each |
-			each isMorphPanel ifTrue: [stream nextPut: each plane]]]
 ]
 
 {
@@ -191,7 +180,7 @@ SRArrow >> step: deltaTime [
 
 {
 	#category : #sticking,
-	#'squeak_changestamp' : 'leo-MCPServer 11/26/2026 18:41'
+	#'squeak_changestamp' : 'jl-MCPServer 11/30/2026 17:44'
 }
 SRArrow >> stickInto: anIntersection [
 
@@ -203,7 +192,20 @@ SRArrow >> stickInto: anIntersection [
 	anIntersection object parent addChild: self.
 	self globalTransform: transform.
 	self allDo: [:each | each ignoreCollision: true].
-	hitSound play
+	hitSound play.
+	(parent respondsTo: #arrowStuck:at:) ifTrue: [parent arrowStuck: self at: anIntersection point].
+]
+
+{
+	#category : #sticking,
+	#'squeak_changestamp' : 'jl-MCPServer 11/30/2026 17:44'
+}
+SRArrow >> stickySurfaces [
+
+	^ Array streamContents: [:stream |
+		self sceneRoot allDo: [:each |
+			each isMorphPanel ifTrue: [stream nextPut: each plane].
+			(each respondsTo: #arrowSurface) ifTrue: [stream nextPut: each arrowSurface]]]
 ]
 
 {
