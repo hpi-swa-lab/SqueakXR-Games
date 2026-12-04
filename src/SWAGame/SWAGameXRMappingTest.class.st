@@ -104,16 +104,17 @@ SWAGameXRMappingTest >> testASpawnToolPutsItsOwnSpeciesOnTheColumn [
 
 {
 	#category : #tests,
-	#'squeak_changestamp' : 'MCPServer (leo) 11/9/2026 14:37'
+	#'squeak_changestamp' : 'jl-MCPServer 12/4/2026 12:28'
 }
 SWAGameXRMappingTest >> testAToggleRowInAStickyMenuRelabelsItself [
 	"A grabbed menu is sticky and stays in the world, so SRMenuItem answers an
 	activation with #labelsChanged rather than closing. A row whose label was
 	built as a string goes on announcing the state the game was opened in."
 
-	| menu saved rowNamed before |
-	saved := SRAvatar continuousLocomotion.
-	[menu := SRMenu new sticky: true; yourself.
+	| avatar menu saved rowNamed before |
+	avatar := SRAvatar new.
+	saved := avatar continuousLocomotion.
+	[menu := SRMenu new sticky: true; avatar: avatar; yourself.
 	xr addSettingItemsTo: menu.
 	menu rebuild.
 	rowNamed := [:prefix |
@@ -121,10 +122,10 @@ SWAGameXRMappingTest >> testAToggleRowInAStickyMenuRelabelsItself [
 			each isMenuItem and: [each label beginsWith: prefix]]].
 	before := (rowNamed value: 'Locomotion: ') label.
 	(rowNamed value: 'Locomotion: ') activateBy: nil.
-	self assert: SRAvatar continuousLocomotion ~= saved.
+	self assert: avatar continuousLocomotion ~= saved.
 	menu rebuild.
 	self deny: before = (rowNamed value: 'Locomotion: ') label]
-		ensure: [SRAvatar continuousLocomotion: saved].
+		ensure: [avatar continuousLocomotion: saved].
 ]
 
 {
@@ -540,11 +541,11 @@ SWAGameXRMappingTest >> testPickingStopsAtUngeneratedChunks [
 
 {
 	#category : #tests,
-	#'squeak_changestamp' : 'MCPServer (jl) 11/4/2026 10:57'
+	#'squeak_changestamp' : 'jl-MCPServer 12/4/2026 12:28'
 }
 SWAGameXRMappingTest >> testSettingsAreInACuratedSubmenuAndTheToolsStayAtTheTop [
 	| menu rows settingsRow sub subRows |
-	menu := SRMenu new.
+	menu := SRMenu new avatar: SRAvatar new; yourself.
 	xr addCustomMenuItemsTo: menu.
 	menu rebuild.
 	rows := (menu children select: [:each | each isMenuItem]) collect: [:each | each label].

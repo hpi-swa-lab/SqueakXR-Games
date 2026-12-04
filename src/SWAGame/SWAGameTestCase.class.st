@@ -27,7 +27,7 @@ SWAGameTestCase >> preferenceHolders [
 
 {
 	#category : #preferences,
-	#'squeak_changestamp' : 'MCPServer (jl) 11/2/2026 16:33'
+	#'squeak_changestamp' : 'jl-MCPServer 12/4/2026 12:28'
 }
 SWAGameTestCase >> preferenceVariablesOf: aClass [
 	"A preference is a class variable whose getter falls back to a literal when
@@ -35,7 +35,7 @@ SWAGameTestCase >> preferenceVariablesOf: aClass [
 
 	^ aClass classVarNames select: [:each |
 		(each beginsWith: 'Default')
-			or: [#(#SimulationRadiusChunks #ContinuousLocomotion #SmoothTurn
+			or: [#(#SimulationRadiusChunks #ContinuousLocomotionOnDesktop #ContinuousLocomotionInXR #SmoothTurn
 				#SnapTurnAngle #SmoothTurnSpeed #TeleportBlink #WalkSpeed
 				#BlockOutlines #BlockTextures #AnimalModels)
 					includes: each]]
@@ -73,7 +73,7 @@ SWAGameTestCase >> tearDown [
 
 {
 	#category : #tests,
-	#'squeak_changestamp' : 'MCPServer (jl) 10/21/2026 10:41'
+	#'squeak_changestamp' : 'jl-MCPServer 12/4/2026 12:30'
 }
 SWAGameTestCase >> testPreferencesAreTheCodeDefaults [
 	"Guards the isolation itself, and runs in every subclass, so a setUp that
@@ -83,6 +83,8 @@ SWAGameTestCase >> testPreferencesAreTheCodeDefaults [
 	self assert: (SWAGameRabbit classPool at: #DefaultDetectionRange) isNil.
 	self assert: SWAGameRabbit detectionRange equals: 6.
 	"SqueakXR's are reached too: walking reads the locomotion style."
-	self assert: (SRAvatar classPool at: #ContinuousLocomotion) isNil.
-	self assert: SRAvatar locomotionStyle equals: #teleport.
+	self assert: (SRAvatar classPool at: #ContinuousLocomotionOnDesktop) isNil.
+	self assert: (SRAvatar classPool at: #ContinuousLocomotionInXR) isNil.
+	self assert: SRAvatar continuousLocomotionOnDesktop.
+	self deny: SRAvatar continuousLocomotionInXR.
 ]

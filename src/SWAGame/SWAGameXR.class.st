@@ -588,7 +588,7 @@ SWAGameXR >> addScenarioItemsTo: aMenu [
 
 {
 	#category : #menus,
-	#'squeak_changestamp' : 'MCPServer (jl) 11/4/2026 10:55'
+	#'squeak_changestamp' : 'jl-MCPServer 12/4/2026 12:28'
 }
 SWAGameXR >> addSettingItemsTo: aMenu [
 	"Every row is a toggle, so every row keeps the menu open and names the state
@@ -624,7 +624,7 @@ SWAGameXR >> addSettingItemsTo: aMenu [
 		action: [self togglePause] keepOpen: true.
 	aMenu addItem: ['Chunk bounds: ', ((showChunkBounds ifNil: [false]) ifTrue: ['ON'] ifFalse: ['off'])]
 		action: [self toggleChunkBounds] keepOpen: true.
-	"Preferences, so global like the locomotion row below: every game shows them."
+	"Preferences, so global: every game shows them."
 	aMenu addItem: ['Block outlines: ', (self class blockOutlines ifTrue: ['ON'] ifFalse: ['off'])]
 		action: [self class blockOutlines: self class blockOutlines not] keepOpen: true.
 	aMenu addItem: ['Block textures: ', (self class blockTextures ifTrue: ['ON'] ifFalse: ['off'])]
@@ -632,11 +632,11 @@ SWAGameXR >> addSettingItemsTo: aMenu [
 	aMenu addItem: ['Animal models: ', (self class animalModels ifTrue: ['ON'] ifFalse: ['off'])]
 		action: [self class animalModels: self class animalModels not] keepOpen: true.
 	"Both states are a mode rather than on and off, so the row names the one in
-	force. The preference is global, not the game's: SRAvatar reads it."
-	aMenu addItem: ['Locomotion: ', (SRAvatar continuousLocomotion
-		ifTrue: ['continuous'] ifFalse: ['teleport'])]
-		action: [SRAvatar continuousLocomotion: SRAvatar continuousLocomotion not]
-		keepOpen: true.
+	force. It is the preference of the avatar the menu belongs to, desktop or headset."
+	aMenu avatar ifNotNil: [:avatar |
+		aMenu addItem: ['Locomotion: ', avatar locomotionStyle]
+			action: [avatar continuousLocomotion: avatar continuousLocomotion not]
+			keepOpen: true].
 ]
 
 {
